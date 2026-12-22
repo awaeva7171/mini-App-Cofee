@@ -25,6 +25,10 @@ export const STORAGE_PREFIX = 'app_';
  * @enum {string}
  */
 export const STORAGE_KEYS = Object.freeze({
+    /** Coffee shop: the cart lines [{productId, quantity, seenPrice}] */
+  CART: `${STORAGE_PREFIX}cart`,
+  /** Coffee shop: the liked coffee ids [17, 9, …] */
+  FAVORITES: `${STORAGE_PREFIX}favorites`,
   /** Broker access token (storage fallback — memory is the source of truth) */
   TK_ACCESS: `${STORAGE_PREFIX}sp1`,
 
@@ -196,8 +200,8 @@ export const ANALYTICS_EVENTS = Object.freeze({
  * @readonly
  */
 export const DEV_FALLBACK = Object.freeze({
-  MSISDN: '770000001',
-  FULL_NAME: 'Dev User',
+   MSISDN: '771111111',
+  FULL_NAME: 'Awa Sall',
   /** The simulator has no contact list: a few names to pick from. */
   CONTACTS: Object.freeze([
     { name: 'Abdoulaye Ndiaye', msisdn: ['777917330'] },

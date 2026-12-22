@@ -11,6 +11,8 @@
  * @property {string} title - Navigation bar title text
  * @property {boolean} showBack - Show back arrow (default: true)
  * @property {boolean} transparent - Use transparent background
+ * @property {boolean} dark - Light back arrow and title, for dark screens
+ * 
  */
 import { safeAreaMetrics, topbarRightInset } from '../../../utils/safe-area';
 
@@ -20,6 +22,8 @@ Component({
     showBack: { type: Boolean, value: true },
     transparent: { type: Boolean, value: false },
   },
+      /** Light ink for dark screens (back arrow + title). */
+    dark: { type: Boolean, value: false },
 
   data: {
     statusBarHeight: 0,

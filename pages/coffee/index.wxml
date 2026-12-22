@@ -1,0 +1,70 @@
+<view class="page" style="{{ rootStyle }}">
+  <!-- Barre du haut posée sur la photo -->
+  <view class="nav">
+    <app-nav-bar transparent="{{ true }}" dark="{{ true }}" />
+  </view>
+
+  <view wx:if="{{ status === 'loading' }}" class="etat">Préparation de votre café…</view>
+
+  <view wx:elif="{{ status === 'error' }}" class="etat">
+    <text>{{ errorMessage }}</text>
+    <button class="bouton-or petit" bindtap="loadCoffee">Réessayer</button>
+  </view>
+
+  <block wx:else>
+    <view class="cadre-photo">
+      <image class="photo" src="{{ coffee.imageUrl }}" mode="aspectFill"></image>
+      <view class="degrade"></view>
+    </view>
+
+    <view class="contenu">
+      <view class="ligne-titre">
+        <text class="categorie">{{ coffee.category.name }}</text>
+        <view class="coeur" bindtap="toggleLike">{{ liked ? '❤️' : '🤍' }}</view>
+      </view>
+      <text class="titre-elegant nom">{{ coffee.name }}</text>
+      <text class="manuscrite origine">Origine {{ coffee.origin }}</text>
+
+      <view class="pastilles">
+        <view class="pastille">
+          <text class="etiquette">Origine</text>
+          <text class="valeur">{{ coffee.origin }}</text>
+        </view>
+        <view class="pastille">
+          <text class="etiquette">Intensité</text>
+          <view class="grains">
+            <view wx:for="{{ levels }}" wx:key="*this" class="grain {{ item <= coffee.intensity ? 'plein' : '' }}"></view>
+          </view>
+        </view>
+        <view class="pastille">
+          <text class="etiquette">Disponibilité</text>
+          <text class="valeur {{ coffee.inStock ? 'ok' : 'ko' }}">{{ coffee.inStock ? 'En stock' : 'Épuisé' }}</text>
+        </view>
+      </view>
+
+      <text class="titre-elegant sous-titre">À propos de ce café</text>
+      <text class="description">{{ coffee.description }}</text>
+
+      <view wx:if="{{ !coffee.inStock }}" class="alerte-rupture">
+        Ce café n'est plus en stock pour le moment. Ajoutez-le à vos favoris pour le retrouver facilement.
+      </view>
+    </view>
+
+    <!-- Barre fixe du bas -->
+    <view class="barre">
+      <view>
+        <text class="libelle">Prix</text>
+        <text class="prix">{{ priceText }}</text>
+      </view>
+      <block wx:if="{{ coffee.inStock }}">
+        <view class="quantite">
+          <view class="btn-q" bindtap="less">−</view>
+          <text class="nombre">{{ quantity }}</text>
+          <view class="btn-q" bindtap="more">+</view>
+        </view>
+        <button class="bouton-or ajouter" bindtap="addToCart">Ajouter</button>
+      </block>
+      <text wx:else class="epuise">Épuisé</text>
+    </view>
+  </block>
+</view>

@@ -1,0 +1,24 @@
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar showBack="{{ false }}" transparent="{{ true }}" dark="{{ true }}" />
+
+  <view class="contenu">
+    <view class="cercle">✓</view>
+    <text class="titre-elegant titre">Merci pour votre commande !</text>
+    <text class="manuscrite signature">Bonne dégustation</text>
+    <text class="texte">Votre paiement Orange Money a été accepté.</text>
+
+    <view class="carte">
+      <view class="ligne"><text>Commande</text><text class="valeur">n° {{ orderId }}</text></view>
+      <view wx:if="{{ status === 'ready' }}" class="ligne"><text>Articles</text><text class="valeur">{{ itemsCount }}</text></view>
+      <view wx:if="{{ status === 'ready' }}" class="ligne"><text>Total payé</text><text class="valeur or">{{ totalText }}</text></view>
+      <view wx:if="{{ status === 'loading' }}" class="ligne"><text>Chargement du détail…</text></view>
+      <view wx:if="{{ status === 'error' }}" class="ligne">
+        <text>{{ errorMessage }}</text>
+        <text class="lien" bindtap="load">Réessayer</text>
+      </view>
+    </view>
+
+    <button class="bouton-or bouton" bindtap="openOrders">Voir mes commandes</button>
+    <button class="bouton-contour bouton" bindtap="goHome">Continuer mes achats</button>
+  </view>
+</view>

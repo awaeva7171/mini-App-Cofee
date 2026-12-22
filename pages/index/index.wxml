@@ -1,93 +1,56 @@
-<view class="d-flex flex-column w-100 page" style="{{ rootStyle }}">
-  <!-- Custom Navigation Bar -->
-  <app-nav-bar title="TCMPP Boilerplate" showBack="{{ false }}" />
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar showBack="{{ false }}" transparent="{{ true }}" />
 
-  <!-- Page Content -->
-  <view class="d-flex flex-column gap-3 p-3 page__body">
-
-    <!-- Welcome Section -->
-    <view class="d-flex flex-column gap-2" style="padding: 32rpx 0;">
-      <app-typography size="24" weight="700" color="#333">
-        Bonjour, {{ userName }}
-      </app-typography>
-
-      <app-typography size="14" color="#666">
-        Une fondation prête pour la production : identité par le host, broker d’authentification, chemin de paiement sûr, télémétrie.
-      </app-typography>
-
-      <app-typography wx:if="{{ entryLine }}" size="12" color="#085EBD">
-        Lien d’entrée · {{ entryLine }}
-      </app-typography>
+  <view class="page__body">
+    <!-- Bannière -->
+    <view class="banniere" style="background-image: url({{ heroImage }});">
+      <view class="voile">
+        <text class="manuscrite accroche">Riche. Doux. Parfait.</text>
+        <text class="titre-elegant grand-titre">Vivez le café</text>
+        <text class="titre-elegant grand-titre or">comme jamais</text>
+        <text class="intro">
+          {{ userName ? 'Bonjour ' + userName + ', d' : 'D' }}es cafés d'exception, sélectionnés et torréfiés avec soin.
+        </text>
+        <button class="bouton-or petit" bindtap="openMenu">Voir le menu →</button>
+      </view>
     </view>
 
-    <!-- Feature Cards -->
-    <app-card>
-      <view class="d-flex flex-column gap-2 p-3">
-        <app-typography size="16" weight="600" color="#333">
-          EventBus — état partagé
-        </app-typography>
-        <app-typography size="13" color="#666">
-          Communication entre pages avec historique, middleware et espaces de noms. Les abonnés reçoivent la valeur.
-        </app-typography>
-      </view>
-    </app-card>
-
-    <app-card>
-      <view class="d-flex flex-column gap-2 p-3">
-        <app-typography size="16" weight="600" color="#333">
-          HTTP + auth broker
-        </app-typography>
-        <app-typography size="13" color="#666">
-          Aucun secret dans l’app : code à usage unique du host, jeton renouvelé avant chaque appel, en-têtes d’attribution.
-        </app-typography>
-      </view>
-    </app-card>
-
-    <app-card>
-      <view class="d-flex flex-column gap-2 p-3">
-        <app-typography size="16" weight="600" color="#333">
-          Chemin de paiement
-        </app-typography>
-        <app-typography size="13" color="#666">
-          Dette enregistrée avant le débit, oracle de vérification, recouvrement automatique : l’inconnu n’est jamais « non ».
-        </app-typography>
-      </view>
-    </app-card>
-
-    <!-- Action Buttons -->
-    <view class="d-flex flex-column gap-2" style="margin-top: 16rpx;">
-      <app-button type="primary" bind:onPress="handleNavigateDemo">
-        Voir la démo des composants
-      </app-button>
-
-      <app-button type="secondary" bind:onPress="handleToggleModal">
-        Ouvrir une modale
-      </app-button>
+    <!-- Atouts -->
+    <view class="atouts">
+      <view class="atout"><text class="icone">☕</text><text>Grains{{ '\n' }}premium</text></view>
+      <view class="atout"><text class="icone">🔥</text><text>Torréfaction{{ '\n' }}experte</text></view>
+      <view class="atout"><text class="icone">❤</text><text>Fait avec{{ '\n' }}amour</text></view>
     </view>
+
+    <!-- Meilleures ventes -->
+    <view class="section-titre">
+      <text class="manuscrite">Nos incontournables</text>
+      <text class="titre-elegant titre-section">Meilleures ventes</text>
+      <view class="trait"></view>
+    </view>
+
+    <view wx:if="{{ status === 'loading' }}" class="etat">Préparation de vos cafés…</view>
+
+    <view wx:elif="{{ status === 'error' }}" class="etat">
+      <text>{{ errorMessage }}</text>
+      <button class="bouton-or petit" bindtap="loadBestSellers">Réessayer</button>
+    </view>
+
+    <view wx:elif="{{ status === 'empty' }}" class="etat">Aucune meilleure vente pour le moment.</view>
+
+    <scroll-view wx:else scroll-x class="carrousel">
+      <view wx:for="{{ coffees }}" wx:key="id" class="carte" bindtap="openCoffee" data-id="{{ item.id }}">
+        <image class="photo" src="{{ item.imageUrl }}" mode="aspectFill"></image>
+        <view class="infos">
+          <text class="nom">{{ item.name }}</text>
+          <text class="desc">{{ item.description }}</text>
+          <view class="bas">
+            <text class="prix">{{ item.priceText }}</text>
+            <view wx:if="{{ item.inStock }}" class="btn-panier" catchtap="addToCart" data-index="{{ index }}">🛒</view>
+            <text wx:else class="rupture">Rupture</text>
+          </view>
+        </view>
+      </view>
+    </scroll-view>
   </view>
-
-  <!-- Modal Demo -->
-  <app-modal
-    visible="{{ showModal }}"
-    placement="center"
-    size="md"
-    hasHeader="{{ true }}"
-    hasContent="{{ true }}"
-    hasFooter="{{ true }}"
-    bind:close="handleCloseModal"
-  >
-    <view slot="header">
-      <app-typography size="16" weight="700">Titre</app-typography>
-    </view>
-    <view slot="content">
-      <app-typography size="14" color="#666">
-        Une modale réutilisable : centrée ou en feuille basse, fond flouté, en-tête / contenu / pied en slots.
-      </app-typography>
-    </view>
-    <view slot="footer">
-      <app-button type="primary" bind:onPress="handleCloseModal">
-        Fermer
-      </app-button>
-    </view>
-  </app-modal>
 </view>

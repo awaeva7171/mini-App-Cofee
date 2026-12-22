@@ -1,0 +1,45 @@
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar transparent="{{ true }}" dark="{{ true }}" />
+
+  <view class="page__body">
+    <view wx:if="{{ status === 'loading' }}" class="etat">Chargement de la commande…</view>
+
+    <view wx:elif="{{ status === 'error' }}" class="etat">
+      <text>{{ errorMessage }}</text>
+      <button class="bouton-or petit" bindtap="load">Réessayer</button>
+    </view>
+
+    <block wx:else>
+      <view class="entete">
+        <text class="manuscrite">Merci pour votre confiance</text>
+        <text class="titre-elegant titre">Commande n° {{ order.id }}</text>
+      </view>
+
+      <view class="carte">
+        <view class="haut">
+          <text class="statut">{{ order.statusText }}</text>
+        </view>
+        <text class="info">Payée le {{ order.dateText }}</text>
+        <text class="info petit-texte">Transaction : {{ order.transactionId }}</text>
+      </view>
+
+      <text class="titre-elegant sous-titre">Articles</text>
+      <view class="liste">
+        <view wx:for="{{ order.items }}" wx:key="productId" class="ligne"
+              bindtap="openCoffee" data-id="{{ item.productId }}">
+          <image class="photo" src="{{ item.imageUrl }}" mode="aspectFill"></image>
+          <view class="infos">
+            <text class="nom">{{ item.name }}</text>
+            <text class="detail">{{ item.quantity }} × {{ item.unitPriceText }}</text>
+          </view>
+          <text class="total-ligne">{{ item.lineTotalText }}</text>
+        </view>
+      </view>
+
+      <view class="carte total">
+        <text>Total payé</text>
+        <text class="montant titre-elegant">{{ order.totalText }}</text>
+      </view>
+    </block>
+  </view>
+</view>

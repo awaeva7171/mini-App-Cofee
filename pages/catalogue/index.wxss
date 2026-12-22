@@ -1,0 +1,42 @@
+.page { min-height: 100vh; background: var(--fond); }
+.page__body { padding: 0 30rpx calc(180rpx + var(--safe-bottom, 0px)); }
+
+.entete { margin-bottom: 26rpx; }
+.entete .manuscrite { display: block; font-size: 44rpx; }
+.titre { display: block; font-size: 48rpx; }
+
+.recherche { display: flex; align-items: center; background: var(--surface); border: 1rpx solid var(--bordure);
+             border-radius: 14rpx; padding: 0 24rpx; margin-bottom: 24rpx; }
+.loupe { font-size: 26rpx; margin-right: 14rpx; opacity: 0.7; }
+.champ { flex: 1; height: 84rpx; font-size: 28rpx; color: var(--texte); }
+.placeholder { color: #7a6a5c; }
+
+.filtres { white-space: nowrap; margin-bottom: 30rpx; }
+.puce { display: inline-block; padding: 14rpx 30rpx; margin-right: 16rpx; border-radius: 40rpx;
+        border: 1rpx solid var(--bordure); color: var(--texte-doux); font-size: 26rpx; }
+.puce.active { background: var(--accent); border-color: var(--accent); color: #1a120d; font-weight: 600; }
+
+.etat { padding: 80rpx 0; text-align: center; color: var(--texte-doux); display: flex; flex-direction: column; align-items: center; }
+.gros { font-size: 80rpx; margin-bottom: 16rpx; }
+.petit { margin-top: 30rpx; padding: 0 40rpx; height: 72rpx; line-height: 72rpx; font-size: 26rpx; }
+.pied { text-align: center; color: var(--texte-doux); font-size: 26rpx; padding: 20rpx 0 40rpx; }
+.pied.manuscrite { font-size: 44rpx; color: var(--accent); }
+
+.grille { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.carte { width: 48%; margin-bottom: 26rpx; background: var(--carte); border: 1rpx solid var(--bordure);
+         border-radius: 20rpx; overflow: hidden; }
+.carte.epuise { opacity: 0.5; }
+.cadre-photo { position: relative; }
+.photo { width: 100%; height: 260rpx; display: block; }
+.coeur { position: absolute; top: 14rpx; right: 14rpx; width: 56rpx; height: 56rpx; line-height: 56rpx;
+         text-align: center; border-radius: 50%; background: rgba(22, 16, 12, 0.7); font-size: 28rpx; }
+.badge-rupture { position: absolute; left: 14rpx; bottom: 14rpx; background: var(--danger); color: #fff;
+                 font-size: 20rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
+.infos { padding: 18rpx 20rpx 20rpx; }
+.categorie { display: block; font-size: 20rpx; letter-spacing: 2rpx; text-transform: uppercase; color: var(--accent); }
+.nom { display: block; font-size: 28rpx; font-weight: 600; color: var(--texte); margin: 6rpx 0 16rpx;
+       white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bas { display: flex; justify-content: space-between; align-items: center; }
+.prix { font-size: 28rpx; font-weight: bold; color: var(--texte); }
+.btn-panier { width: 56rpx; height: 56rpx; line-height: 56rpx; text-align: center; border-radius: 50%;
+              border: 1rpx solid var(--accent); font-size: 24rpx; }

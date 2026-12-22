@@ -11,6 +11,7 @@ A custom navigation bar that handles status-bar safe-area insets, displays a con
 | `title` | `String` | `''` | Text displayed in the centre of the navigation bar. |
 | `showBack` | `Boolean` | `true` | When `true`, renders a back arrow that navigates to the previous page. |
 | `transparent` | `Boolean` | `false` | When `true`, applies a transparent background style to the bar. |
+| `dark` | `Boolean` | `false` | Light back arrow and title, for dark screens. |
 
 ## Events
 

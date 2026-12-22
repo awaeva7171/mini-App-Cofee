@@ -1,95 +1,83 @@
 // ============================================================================
-// HOME PAGE
-// Demonstrates: initPromise pattern, EventBus, rootStyle binding, component
-// usage, deep-link params, navigation
+// HOME — the coffee shop landing: hero, promises, best sellers carousel.
+// Follows the boilerplate page pattern: rootStyle bound first, then
+// initPromise, then data. The page owns its states (loading/error/empty).
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { describeEntry } from '../../utils/services/deeplink';
+import { formatXOF } from '../../utils/formatters/index';
+import { coffeeAPI } from '../../utils/apis/coffee';
+import { cart } from '../../utils/services/cart';
 
 const log = createLogger('home');
 const app = getApp();
 const { STATE_KEYS } = app.globalData;
 
+/** Position of this page in the custom tab bar. */
+const TAB_INDEX = 0;
+
 Page({
   data: {
-    isLoading: true,
-    userName: '',
-    showModal: false,
-    /** Safe-area insets + theme, bound on the root view (published by app.js). */
     rootStyle: '',
-    /** The deep-link params the host handed over, as one readable line ('' when none). */
-    entryLine: '',
+    userName: '',
+    status: 'loading', // 'loading' | 'error' | 'empty' | 'ready'
+    errorMessage: '',
+    coffees: [],
+    heroImage: '',
   },
 
-  /**
-   * Page initialization
-   * Awaits app initialization before accessing shared state
-   */
   async onLoad() {
     const { eventBus } = app.globalData;
-
-    // The root style is readable before boot completes: bind it first so the
-    // screen never paints under the notch, then follow its changes (a brand
-    // colour resolved later).
     this.setData({ rootStyle: eventBus.getState(STATE_KEYS.ROOT_STYLE) || '' });
     this._unsubRoot = eventBus.onState(STATE_KEYS.ROOT_STYLE, (style) => {
       this.setData({ rootStyle: style || '' });
     });
 
-    // Wait for app initialization to complete (non-blocking pattern)
     await app.globalData.initPromise;
 
-    const userData = eventBus.getState(STATE_KEYS.USER_DATA);
-    const entry = eventBus.getState(STATE_KEYS.ENTRY_PARAMS);
+    const user = eventBus.getState(STATE_KEYS.USER_DATA);
+    this.setData({ userName: (user && user.fullName) || '' });
 
-    this.setData({
-      isLoading: false,
-      userName: userData?.fullName || 'Invité',
-      entryLine: entry ? describeEntry(entry) : '',
-    });
-
-    // Subscribe to user data changes (the listener receives the VALUE)
-    this._unsubUser = eventBus.onState(STATE_KEYS.USER_DATA, (data) => {
-      this.setData({ userName: data?.fullName || 'Invité' });
-    });
-
-    log.debug('home ready');
+    this.loadBestSellers();
   },
 
-  /**
-   * Cleanup subscriptions on page unload
-   */
+  onShow() {
+    const tabBar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
+    if (tabBar) tabBar.setData({ selected: TAB_INDEX });
+  },
+
   onUnload() {
-    [this._unsubUser, this._unsubRoot].forEach((unsub) => {
-      if (typeof unsub === 'function') {
-        unsub();
-      }
-    });
+    if (typeof this._unsubRoot === 'function') this._unsubRoot();
   },
 
-  // ==========================================================================
-  // EVENT HANDLERS
-  // ==========================================================================
-
-  /**
-   * Navigate to demo page (a tab: switchTab, not navigateTo)
-   */
-  handleNavigateDemo() {
-    wx.switchTab({ url: '/pages/demo/index' });
+  async loadBestSellers() {
+    this.setData({ status: 'loading' });
+    try {
+      const list = await coffeeAPI.bestSellers();
+      const coffees = list.map((c) => ({ ...c, priceText: formatXOF(c.price) }));
+      this.setData({
+        coffees,
+        heroImage: coffees.length ? coffees[0].imageUrl : '',
+        status: coffees.length ? 'ready' : 'empty',
+      });
+    } catch (err) {
+      log.warn('best sellers failed', err.status);
+      this.setData({ status: 'error', errorMessage: err.message });
+    }
   },
 
-  /**
-   * Toggle modal visibility
-   */
-  handleToggleModal() {
-    this.setData({ showModal: !this.data.showModal });
+  openCoffee(e) {
+    wx.navigateTo({ url: '/pages/coffee/index?id=' + e.currentTarget.dataset.id });
   },
 
-  /**
-   * Close modal
-   */
-  handleCloseModal() {
-    this.setData({ showModal: false });
+  addToCart(e) {
+    const coffee = this.data.coffees[e.currentTarget.dataset.index];
+    if (!coffee || !coffee.inStock) return;
+    cart.add(coffee, 1);
+    wx.showToast({ title: 'Ajouté au panier', icon: 'success' });
+  },
+
+  openMenu() {
+    wx.switchTab({ url: '/pages/catalogue/index' });
   },
 });

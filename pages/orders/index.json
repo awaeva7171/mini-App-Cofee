@@ -1,0 +1,7 @@
+{
+  "enablePullDownRefresh": true,
+  "backgroundTextStyle": "light",
+  "usingComponents": {
+    "app-nav-bar": "/components/ui/nav-bar/index"
+  }
+}

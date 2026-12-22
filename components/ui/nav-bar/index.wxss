@@ -1,6 +1,10 @@
 /* ============================================================================
    CUSTOM NAV BAR
    ============================================================================ */
+/* Dark screens: light ink, translucent dark disc behind the arrow. */
+.osn-nav-bar--dark .osn-nav-bar__back { background: rgba(22, 16, 12, 0.6); }
+.osn-nav-bar--dark .osn-nav-bar__back-icon,
+.osn-nav-bar--dark .osn-nav-bar__title { color: #f3e6d3; }
 
 .osn-nav-bar {
   position: relative;

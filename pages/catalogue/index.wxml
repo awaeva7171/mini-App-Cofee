@@ -1,0 +1,62 @@
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar showBack="{{ false }}" transparent="{{ true }}" />
+
+  <view class="page__body">
+    <view class="entete">
+      <text class="manuscrite">Notre carte</text>
+      <text class="titre-elegant titre">Tous nos cafés</text>
+    </view>
+
+    <view class="recherche">
+      <text class="loupe">🔍</text>
+      <input class="champ" placeholder="Rechercher un café…" placeholder-class="placeholder"
+             value="{{ search }}" bindinput="onSearchInput" confirm-type="search" />
+    </view>
+
+    <scroll-view scroll-x class="filtres">
+      <view class="puce {{ activeCategory === '' ? 'active' : '' }}" bindtap="pickCategory" data-slug="">Tous</view>
+      <view wx:for="{{ categories }}" wx:key="slug"
+            class="puce {{ activeCategory === item.slug ? 'active' : '' }}"
+            bindtap="pickCategory" data-slug="{{ item.slug }}">{{ item.name }}</view>
+    </scroll-view>
+
+    <view wx:if="{{ status === 'loading' }}" class="etat">Préparation de la carte…</view>
+
+    <view wx:elif="{{ status === 'error' }}" class="etat">
+      <text>{{ errorMessage }}</text>
+      <button class="bouton-or petit" bindtap="retry">Réessayer</button>
+    </view>
+
+    <view wx:elif="{{ status === 'empty' }}" class="etat">
+      <text class="gros">☕</text>
+      <text wx:if="{{ search }}">Aucun café ne correspond à « {{ search }} ».</text>
+      <text wx:else>Aucun café dans cette catégorie.</text>
+      <button class="bouton-contour petit" bindtap="clearFilters">Effacer les filtres</button>
+    </view>
+
+    <view wx:else>
+      <view class="grille">
+        <view wx:for="{{ coffees }}" wx:key="id"
+              class="carte {{ item.inStock ? '' : 'epuise' }}"
+              bindtap="openCoffee" data-id="{{ item.id }}">
+          <view class="cadre-photo">
+            <image class="photo" src="{{ item.imageUrl }}" mode="aspectFill"></image>
+            <view class="coeur" catchtap="toggleLike" data-index="{{ index }}">{{ item.liked ? '❤️' : '🤍' }}</view>
+            <text wx:if="{{ !item.inStock }}" class="badge-rupture">Rupture</text>
+          </view>
+          <view class="infos">
+            <text class="categorie">{{ item.category.name }}</text>
+            <text class="nom">{{ item.name }}</text>
+            <view class="bas">
+              <text class="prix">{{ item.priceText }}</text>
+              <view wx:if="{{ item.inStock }}" class="btn-panier" catchtap="addToCart" data-index="{{ index }}">🛒</view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <view wx:if="{{ loadingMore }}" class="pied">Chargement…</view>
+      <view wx:elif="{{ page >= totalPages }}" class="pied manuscrite">Vous avez tout goûté !</view>
+    </view>
+  </view>
+</view>

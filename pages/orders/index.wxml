@@ -1,0 +1,49 @@
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar showBack="{{ false }}" transparent="{{ true }}" />
+
+  <view class="page__body">
+    <view class="entete">
+      <text class="manuscrite">Votre historique</text>
+      <text class="titre-elegant titre">Mes commandes</text>
+      <text wx:if="{{ maskedNumber }}" class="numero">Numéro {{ maskedNumber }}</text>
+    </view>
+
+    <view wx:if="{{ status === 'loading' }}" class="etat">Chargement de vos commandes…</view>
+
+    <view wx:elif="{{ status === 'noUser' }}" class="etat">
+      <view class="cercle">📱</view>
+      <text class="titre-elegant vide-titre">Numéro introuvable</text>
+      <text class="vide-texte">L'application ne nous a pas encore transmis votre numéro.</text>
+      <button class="bouton-or petit" bindtap="load">Réessayer</button>
+    </view>
+
+    <view wx:elif="{{ status === 'error' }}" class="etat">
+      <text>{{ errorMessage }}</text>
+      <button class="bouton-or petit" bindtap="load">Réessayer</button>
+    </view>
+
+    <view wx:elif="{{ status === 'empty' }}" class="etat">
+      <view class="cercle">📦</view>
+      <text class="titre-elegant vide-titre">Aucune commande</text>
+      <text class="vide-texte">Vos commandes apparaîtront ici.</text>
+      <button class="bouton-or petit" bindtap="openMenu">Découvrir nos cafés</button>
+    </view>
+
+    <view wx:else>
+      <view wx:for="{{ orders }}" wx:key="id" class="carte" bindtap="openOrder" data-id="{{ item.id }}">
+        <view class="haut">
+          <text class="num titre-elegant">Commande n° {{ item.id }}</text>
+          <text class="statut">{{ item.statusText }}</text>
+        </view>
+        <text class="date">{{ item.dateText }} · {{ item.itemsCount }} article(s)</text>
+        <view class="bas">
+          <view class="vignettes">
+            <image wx:for="{{ item.thumbs }}" wx:for-item="thumb" wx:key="*this"
+                   class="vignette" src="{{ thumb }}" mode="aspectFill"></image>
+          </view>
+          <text class="total">{{ item.totalText }}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

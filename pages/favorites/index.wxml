@@ -1,0 +1,42 @@
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar showBack="{{ false }}" transparent="{{ true }}" />
+
+  <view class="page__body">
+    <view class="entete">
+      <text class="manuscrite">Vos coups de cœur</text>
+      <text class="titre-elegant titre">Mes favoris</text>
+    </view>
+
+    <view wx:if="{{ status === 'loading' }}" class="etat">Chargement de vos favoris…</view>
+
+    <view wx:elif="{{ status === 'error' }}" class="etat">
+      <text>{{ errorMessage }}</text>
+      <button class="bouton-or petit" bindtap="load">Réessayer</button>
+    </view>
+
+    <view wx:elif="{{ status === 'empty' }}" class="etat">
+      <view class="cercle">🤍</view>
+      <text class="titre-elegant vide-titre">Aucun favori</text>
+      <text class="vide-texte">Touchez le cœur d'un café pour le retrouver ici.</text>
+      <button class="bouton-or petit" bindtap="openMenu">Découvrir nos cafés</button>
+    </view>
+
+    <view wx:else>
+      <view wx:for="{{ coffees }}" wx:key="id"
+            class="ligne {{ item.inStock ? '' : 'epuise' }}"
+            bindtap="openCoffee" data-id="{{ item.id }}">
+        <image class="photo" src="{{ item.imageUrl }}" mode="aspectFill"></image>
+        <view class="infos">
+          <text class="categorie">{{ item.category.name }}</text>
+          <text class="nom">{{ item.name }}</text>
+          <text class="prix">{{ item.priceText }}</text>
+          <text wx:if="{{ !item.inStock }}" class="rupture">Rupture de stock</text>
+        </view>
+        <view class="actions">
+          <view class="coeur" catchtap="unlike" data-id="{{ item.id }}">❤️</view>
+          <view wx:if="{{ item.inStock }}" class="ajouter" catchtap="addToCart" data-index="{{ index }}">+ Panier</view>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

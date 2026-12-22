@@ -1,0 +1,48 @@
+.page { min-height: 100vh; background: var(--fond); }
+/* Room for the order bar AND the floating tab bar below it. */
+.page__body { padding: 0 30rpx calc(330rpx + var(--safe-bottom, 0px)); }
+
+.entete { margin-bottom: 30rpx; }
+.entete .manuscrite { display: block; font-size: 44rpx; }
+.titre { display: block; font-size: 48rpx; }
+
+.etat { padding: 60rpx 20rpx; text-align: center; color: var(--texte-doux); display: flex; flex-direction: column; align-items: center; }
+.cercle { width: 150rpx; height: 150rpx; line-height: 150rpx; border-radius: 50%; font-size: 64rpx;
+          border: 1rpx solid var(--bordure); background: var(--carte); margin-bottom: 30rpx; }
+.vide-titre { font-size: 38rpx; margin-bottom: 12rpx; }
+.vide-texte { font-size: 26rpx; line-height: 1.5; }
+.petit { margin-top: 36rpx; padding: 0 44rpx; height: 76rpx; line-height: 76rpx; font-size: 26rpx; }
+
+.alerte { background: rgba(200, 149, 95, 0.12); border: 1rpx solid var(--bordure); border-radius: 16rpx;
+          padding: 22rpx; margin-bottom: 26rpx; font-size: 26rpx; color: var(--accent); line-height: 1.5; }
+.mini { margin: 16rpx 0 0; height: 60rpx; line-height: 60rpx; font-size: 24rpx; }
+
+.ligne { display: flex; align-items: flex-start; background: var(--carte); border: 1rpx solid var(--bordure);
+         border-radius: 20rpx; padding: 20rpx; margin-bottom: 20rpx; }
+.ligne.probleme { border-color: rgba(224, 107, 91, 0.5); }
+.photo { width: 150rpx; height: 150rpx; border-radius: 14rpx; margin-right: 22rpx; flex-shrink: 0; }
+.infos { flex: 1; }
+.nom { display: block; font-size: 30rpx; font-weight: 600; color: var(--texte); margin-bottom: 6rpx; }
+.prix { font-size: 28rpx; font-weight: bold; color: var(--accent); }
+.ancien-prix { font-size: 24rpx; color: var(--texte-doux); text-decoration: line-through; margin-right: 12rpx; }
+.alerte-texte { display: block; font-size: 24rpx; color: var(--danger); margin-top: 6rpx; }
+.retirer { width: 48rpx; height: 48rpx; line-height: 48rpx; text-align: center; border-radius: 50%;
+           font-size: 22rpx; color: var(--texte-doux); border: 1rpx solid var(--bordure); margin-left: 12rpx; }
+
+.quantite { display: flex; align-items: center; margin-top: 16rpx; }
+.btn-q { width: 52rpx; height: 52rpx; line-height: 50rpx; text-align: center; font-size: 32rpx;
+         border: 1rpx solid var(--bordure); border-radius: 50%; color: var(--texte); }
+.nombre { font-size: 28rpx; margin: 0 22rpx; color: var(--texte); }
+.sous-total { margin-left: auto; font-size: 26rpx; color: var(--texte); font-weight: 600; }
+
+.recap { border-top: 1rpx dashed var(--bordure); margin-top: 10rpx; padding-top: 20rpx; }
+.recap-ligne { display: flex; justify-content: space-between; font-size: 26rpx; color: var(--texte-doux); padding: 8rpx 0; }
+
+/* The order bar floats just above the custom tab bar. */
+.barre { position: fixed; left: 30rpx; right: 30rpx; bottom: calc(170rpx + var(--safe-bottom, 0px));
+         display: flex; justify-content: space-between; align-items: center; padding: 20rpx 26rpx;
+         background: var(--surface); border: 1rpx solid var(--bordure); border-radius: 24rpx; }
+.libelle { display: block; font-size: 20rpx; color: var(--texte-doux); }
+.total { font-size: 40rpx; font-weight: bold; }
+.commander { margin: 0; padding: 0 50rpx; height: 84rpx; line-height: 84rpx; font-size: 30rpx; }
+.commander[disabled] { background: #4a3b30 !important; color: #8c7b6b !important; }

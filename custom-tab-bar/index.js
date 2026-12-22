@@ -21,7 +21,10 @@ const STATE_ROOT_STYLE = 'root.style';
 /** The tabs, in order. `pagePath` must be in app.json's tabBar.list. */
 const TABS = [
   { pagePath: '/pages/index/index', text: 'Accueil', icon: 'home' },
-  { pagePath: '/pages/demo/index', text: 'Démo', icon: 'grid' },
+  { pagePath: '/pages/catalogue/index', text: 'Cafés', icon: 'coffee' },
+  { pagePath: '/pages/favorites/index', text: 'Favoris', icon: 'heart' },
+  { pagePath: '/pages/cart/index', text: 'Panier', icon: 'bag' },
+  { pagePath: '/pages/orders/index', text: 'Commandes', icon: 'list' },
 ];
 
 /** Gap kept below the labels when a gesture bar is present, in px. */

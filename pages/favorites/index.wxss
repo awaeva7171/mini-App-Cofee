@@ -1,0 +1,28 @@
+.page { min-height: 100vh; background: var(--fond); }
+.page__body { padding: 0 30rpx calc(180rpx + var(--safe-bottom, 0px)); }
+
+.entete { margin-bottom: 30rpx; }
+.entete .manuscrite { display: block; font-size: 44rpx; }
+.titre { display: block; font-size: 48rpx; }
+
+.etat { padding: 60rpx 20rpx; text-align: center; color: var(--texte-doux); display: flex; flex-direction: column; align-items: center; }
+.cercle { width: 150rpx; height: 150rpx; line-height: 150rpx; border-radius: 50%; font-size: 64rpx;
+          border: 1rpx solid var(--bordure); background: var(--carte); margin-bottom: 30rpx; }
+.vide-titre { font-size: 38rpx; margin-bottom: 12rpx; }
+.vide-texte { font-size: 26rpx; line-height: 1.5; }
+.petit { margin-top: 36rpx; padding: 0 44rpx; height: 76rpx; line-height: 76rpx; font-size: 26rpx; }
+
+.ligne { display: flex; align-items: center; background: var(--carte); border: 1rpx solid var(--bordure);
+         border-radius: 20rpx; padding: 20rpx; margin-bottom: 20rpx; }
+.ligne.epuise { opacity: 0.5; }
+.photo { width: 140rpx; height: 140rpx; border-radius: 14rpx; margin-right: 22rpx; flex-shrink: 0; }
+.infos { flex: 1; }
+.categorie { display: block; font-size: 20rpx; letter-spacing: 2rpx; text-transform: uppercase; color: var(--accent); }
+.nom { display: block; font-size: 30rpx; font-weight: 600; color: var(--texte); margin: 6rpx 0 10rpx; }
+.prix { display: block; font-size: 28rpx; font-weight: bold; color: var(--texte); }
+.rupture { display: block; font-size: 22rpx; color: var(--danger); margin-top: 6rpx; }
+
+.actions { display: flex; flex-direction: column; align-items: center; }
+.coeur { width: 60rpx; height: 60rpx; line-height: 60rpx; text-align: center; border-radius: 50%;
+         background: var(--surface); font-size: 30rpx; margin-bottom: 14rpx; }
+.ajouter { font-size: 22rpx; color: #1a120d; background: var(--accent); padding: 8rpx 18rpx; border-radius: 30rpx; font-weight: 600; }

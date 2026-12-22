@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "app-nav-bar": "/components/ui/nav-bar/index"
+  }
+}

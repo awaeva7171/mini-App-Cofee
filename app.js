@@ -96,7 +96,7 @@ const EVENTS = {
  * The brand colour the theme derives from. A white-label app replaces this
  * with the tenant's colour once it is known (and re-publishes ROOT_STYLE).
  */
-const BRAND_COLOR = '#085EBD';
+const BRAND_COLOR = '#C8955F';
 
 /**
  * Where a deep link may send the customer. Keys are the `page` values a link

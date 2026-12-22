@@ -1,0 +1,94 @@
+<view class="page" style="{{ rootStyle }}">
+  <app-nav-bar showBack="{{ false }}" transparent="{{ true }}" />
+
+  <view class="page__body">
+    <view class="entete">
+      <text class="manuscrite">Votre sélection</text>
+      <text class="titre-elegant titre">Mon panier</text>
+    </view>
+
+    <view wx:if="{{ status === 'loading' }}" class="etat">Mise à jour du panier…</view>
+
+    <view wx:elif="{{ status === 'error' }}" class="etat">
+      <text>{{ errorMessage }}</text>
+      <button class="bouton-or petit" bindtap="load">Réessayer</button>
+    </view>
+
+    <view wx:elif="{{ status === 'empty' }}" class="etat">
+      <view class="cercle">☕</view>
+      <text class="titre-elegant vide-titre">Votre panier est vide</text>
+      <text class="vide-texte">Laissez-vous tenter par l'un de nos cafés.</text>
+      <button class="bouton-or petit" bindtap="openMenu">Découvrir nos cafés</button>
+    </view>
+
+    <!-- Question 4 : payé, commande pas encore confirmée -->
+    <view wx:elif="{{ status === 'pending' }}" class="etat">
+      <view class="cercle">⏳</view>
+      <text class="titre-elegant vide-titre">Commande en cours</text>
+      <text class="vide-texte">Votre paiement a été effectué mais la commande n'a pas encore été confirmée.</text>
+      <button class="bouton-or petit" bindtap="confirmOrder">Finaliser la commande</button>
+    </view>
+
+    <!-- Question 4 : résultat du paiement inconnu -->
+    <view wx:elif="{{ status === 'uncertain' }}" class="etat">
+      <view class="cercle">⚠️</view>
+      <text class="titre-elegant vide-titre">Paiement à vérifier</text>
+      <text class="vide-texte">Nous n'avons pas pu confirmer votre paiement. Ne payez pas une deuxième fois : vérifiez d'abord votre solde Orange Money.</text>
+      <button class="bouton-contour petit" bindtap="dismissUncertain">Je n'ai pas été débité</button>
+    </view>
+
+    <block wx:else>
+      <!-- Question 3 : prix modifié -->
+      <view wx:if="{{ pricesChanged }}" class="alerte">
+        <text>Le prix de certains cafés a changé depuis votre ajout. Le total a été mis à jour.</text>
+        <button class="bouton-contour mini" bindtap="acceptPrices">J'ai compris</button>
+      </view>
+
+      <view wx:for="{{ rows }}" wx:key="productId"
+            class="ligne {{ item.missing || !item.inStock || item.notEnough ? 'probleme' : '' }}">
+        <block wx:if="{{ item.missing }}">
+          <view class="infos">
+            <text class="nom">{{ item.name }}</text>
+            <text class="alerte-texte">Ce café n'est plus disponible.</text>
+          </view>
+          <view class="retirer" bindtap="remove" data-index="{{ index }}">✕</view>
+        </block>
+
+        <block wx:else>
+          <image class="photo" src="{{ item.imageUrl }}" mode="aspectFill"></image>
+          <view class="infos">
+            <text class="nom">{{ item.name }}</text>
+            <view>
+              <text wx:if="{{ item.priceChanged }}" class="ancien-prix">{{ item.oldPriceText }}</text>
+              <text class="prix">{{ item.priceText }}</text>
+            </view>
+
+            <!-- Question 6 -->
+            <text wx:if="{{ !item.inStock }}" class="alerte-texte">En rupture : retirez-le pour commander.</text>
+            <text wx:elif="{{ item.notEnough }}" class="alerte-texte">Plus que {{ item.stock }} en stock.</text>
+
+            <view wx:if="{{ item.inStock }}" class="quantite">
+              <view class="btn-q" bindtap="less" data-index="{{ index }}">−</view>
+              <text class="nombre">{{ item.quantity }}</text>
+              <view class="btn-q" bindtap="more" data-index="{{ index }}">+</view>
+              <text class="sous-total">{{ item.subTotalText }}</text>
+            </view>
+          </view>
+          <view class="retirer" bindtap="remove" data-index="{{ index }}">✕</view>
+        </block>
+      </view>
+
+      <view class="recap">
+        <view class="recap-ligne"><text>Paiement</text><text>Orange Money (simulé)</text></view>
+      </view>
+
+      <view class="barre">
+        <view>
+          <text class="libelle">Total</text>
+          <text class="total titre-elegant">{{ totalText }}</text>
+        </view>
+        <button class="bouton-or commander" disabled="{{ !canOrder }}" bindtap="order">Commander</button>
+      </view>
+    </block>
+  </view>
+</view>

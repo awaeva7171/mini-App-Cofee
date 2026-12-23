@@ -4,8 +4,7 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { formatXOF } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { productsAPI } from '../../utils/apis/products';
 import { cart } from '../../utils/services/cart';
 import { favorites } from '../../utils/services/favorites';
 
@@ -48,11 +47,11 @@ Page({
   async loadCoffee() {
     this.setData({ status: 'loading' });
     try {
-      const coffee = await coffeeAPI.getProduct(this._id);
+      const coffee = await productsAPI.get(this._id);
       this.setData({
         status: 'ready',
         coffee,
-        priceText: formatXOF(coffee.price),
+        priceText: coffee.priceText,
         liked: favorites.has(coffee.id),
         quantity: 1,
       });

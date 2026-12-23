@@ -5,8 +5,7 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { formatXOF } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { productsAPI } from '../../utils/apis/products';
 import { cart } from '../../utils/services/cart';
 
 const log = createLogger('home');
@@ -53,8 +52,7 @@ Page({
   async loadBestSellers() {
     this.setData({ status: 'loading' });
     try {
-      const list = await coffeeAPI.bestSellers();
-      const coffees = list.map((c) => ({ ...c, priceText: formatXOF(c.price) }));
+      const coffees = await productsAPI.bestSellers();
       this.setData({
         coffees,
         heroImage: coffees.length ? coffees[0].imageUrl : '',

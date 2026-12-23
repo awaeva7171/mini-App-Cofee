@@ -1,25 +1,28 @@
 // ============================================================================
 // CART — the lines kept on the device, reloaded fresh on every visit:
 //   · price changed since it was added  → old price struck, banner, ordering
-//     blocked until the customer acknowledges (question 3)
-//   · out of stock / not enough stock / gone → ordering blocked (question 6)
+//     blocked until the customer acknowledges
+//   · out of stock / not enough stock / gone → ordering blocked
 //
-// ORDERING (question 4, docs/17-money-path.md):
-//   1. fresh prices and stock checked again
+// ORDERING (docs/17-money-path.md):
+//   1. fresh prices and stock checked again (a 409 AFTER paying would leave
+//      a payment with no order)
 //   2. pendingOrder.start()     — written BEFORE the debit
 //   3. nativeService.pay()      — simulated in DevTools (config SIMULATE)
 //        · definitely unpaid (cancelled…) → record cleared, may retry
 //        · uncertain                      → record kept, NEVER pay again
 //   4. pendingOrder.markPaid(txnid)
-//   5. coffeeAPI.createOrder(transactionId = txnid)
-//        · network down / 5xx → kept: « Finaliser » resends the SAME txnid
-//        · refused (409 stock…) → the API created nothing: explained
+//   5. ordersAPI.create(transactionId = txnid) — the session identifies the
+//      customer (V2: no X-Msisdn)
+//        · no network / 401 / 5xx → kept: « Finaliser » resends the SAME txnid
+//        · refused (409 stock…)   → the API created nothing: explained
 //   6. success → record + cart cleared → confirmation page
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
 import { formatXOF } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { productsAPI } from '../../utils/apis/products';
+import { ordersAPI } from '../../utils/apis/orders';
 import { nativeService } from '../../utils/apis/native';
 import { merchantCode } from '../../utils/payment/rail';
 import { paymentFailure, isDefinitelyUnpaid, PAYMENT_FAILURE } from '../../utils/payment/outcome';
@@ -47,7 +50,7 @@ const toRow = (line, coffee) => {
     inStock: coffee.inStock,
     quantity: line.quantity,
     priceChanged: coffee.price !== line.seenPrice,
-    priceText: formatXOF(coffee.price),
+    priceText: coffee.priceText,
     oldPriceText: formatXOF(line.seenPrice),
   };
 };
@@ -56,8 +59,8 @@ const toRow = (line, coffee) => {
 const newOrderId = () =>
   'CAFE-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8).toUpperCase();
 
-/** The host user's number (simulated in DevTools: DEV_FALLBACK.MSISDN). */
-const customerMsisdn = () => (app.globalData.eventBus.getState(STATE_KEYS.USER_DATA) || {}).msisdn || '';
+/** We do not know whether the API created the order: keep it, resend later. */
+const isRetryable = (err) => err.status === 0 || err.status === 401 || err.status >= 500;
 
 Page({
   data: {
@@ -112,7 +115,7 @@ Page({
 
     this.setData({ status: 'loading' });
     try {
-      const fresh = await coffeeAPI.getProductsByIds(lines.map((l) => l.productId));
+      const fresh = await productsAPI.byIds(lines.map((l) => l.productId));
       this.render(lines.map((l) => toRow(l, fresh.find((c) => c.id === l.productId))));
     } catch (err) {
       log.warn('cart refresh failed', err.status);
@@ -205,16 +208,6 @@ Page({
   // ==========================================================================
 
   async order() {
-    const msisdn = customerMsisdn();
-    if (!msisdn) {
-      wx.showModal({
-        title: 'Identification impossible',
-        content: "L'application ne nous a pas transmis votre numéro. Réessayez dans un instant.",
-        showCancel: false,
-      });
-      return;
-    }
-
     const code = merchantCode();
     if (code === '0') {
       // docs/17-money-path.md, invariant 6: the rail is closed, charge nothing.
@@ -234,18 +227,18 @@ Page({
       content: 'Payer ' + this.data.totalText + ' ?',
       confirmText: 'Payer',
       success: (res) => {
-        if (res.confirm) this.pay(msisdn, code);
+        if (res.confirm) this.pay(code);
       },
     });
   },
 
-  async pay(msisdn, code) {
+  async pay(code) {
     const items = this.data.rows.map((r) => ({ productId: r.productId, quantity: r.quantity }));
     const amount = this.data.total;
     const orderId = newOrderId();
 
     // BEFORE the debit: if anything dies from here on, the record survives.
-    pendingOrder.start({ orderId, msisdn, items, amount });
+    pendingOrder.start({ orderId, items, amount });
 
     wx.showLoading({ title: 'Paiement…', mask: true });
     let result;
@@ -264,7 +257,7 @@ Page({
         pendingOrder.clear();
         const failure = paymentFailure(err);
         wx.showToast({
-          title: failure === PAYMENT_FAILURE.CANCELLED ? 'Paiement annulé' : "Paiement non effectué",
+          title: failure === PAYMENT_FAILURE.CANCELLED ? 'Paiement annulé' : 'Paiement non effectué',
           icon: 'none',
         });
         return;
@@ -280,29 +273,24 @@ Page({
     this.confirmOrder();
   },
 
-  /** Sends the paid order to the coffee API — again with the SAME txnid if needed. */
+  /** Sends the paid order — again with the SAME txnid if needed. */
   async confirmOrder() {
     const record = pendingOrder.get();
     if (!record || !record.txnid) return;
 
     wx.showLoading({ title: 'Envoi de la commande…', mask: true });
     try {
-      const order = await coffeeAPI.createOrder({
-        msisdn: record.msisdn,
-        transactionId: record.txnid,
-        items: record.items,
-      });
+      const order = await ordersAPI.create({ transactionId: record.txnid, items: record.items });
       wx.hideLoading();
       pendingOrder.clear();
       cart.clear();
       wx.navigateTo({ url: '/pages/confirmation/index?id=' + order.id });
     } catch (err) {
       wx.hideLoading();
-      if (err.status === 0 || err.status >= 500) {
-        // We do not know if the API created it: keep everything, resend later.
+      if (isRetryable(err)) {
         this.setData({ status: 'pending' });
         wx.showModal({
-          title: 'Connexion perdue',
+          title: 'Commande non confirmée',
           content: 'Votre paiement est enregistré. Réessayez pour finaliser la commande.',
           confirmText: 'Réessayer',
           success: (res) => {

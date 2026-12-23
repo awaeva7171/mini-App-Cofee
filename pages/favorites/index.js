@@ -5,8 +5,7 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { formatXOF } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { productsAPI } from '../../utils/apis/products';
 import { cart } from '../../utils/services/cart';
 import { favorites } from '../../utils/services/favorites';
 
@@ -54,12 +53,9 @@ Page({
 
     if (!this.data.coffees.length) this.setData({ status: 'loading' });
     try {
-      const found = await coffeeAPI.getProductsByIds(ids);
+      const found = await productsAPI.byIds(ids);
       // Keep the order the customer liked them in.
-      const coffees = ids
-        .map((id) => found.find((c) => c.id === id))
-        .filter(Boolean)
-        .map((c) => ({ ...c, priceText: formatXOF(c.price) }));
+      const coffees = ids.map((id) => found.find((c) => c.id === id)).filter(Boolean);
       favorites.keepOnly(found.map((c) => c.id));
       this.setData({ coffees, status: coffees.length ? 'ready' : 'empty' });
     } catch (err) {

@@ -1,18 +1,14 @@
 // ============================================================================
-// ORDER — one past order, as the backend recorded it.
-// Prices come from the ORDER (unitPrice, lineTotal, total), never from the
-// catalogue: the history shows what was really paid, even if prices changed.
+// ORDER — one past order, as the backend recorded it. Prices come from the
+// ORDER (OrderSchema), never from the catalogue: what was really paid.
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { formatXOF, formatLongDate, formatTime } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { ordersAPI } from '../../utils/apis/orders';
 
 const log = createLogger('order');
 const app = getApp();
 const { STATE_KEYS } = app.globalData;
-
-const STATUS_LABELS = { PAID: 'Payée' };
 
 Page({
   data: {
@@ -38,28 +34,9 @@ Page({
   },
 
   async load() {
-    const msisdn = (app.globalData.eventBus.getState(STATE_KEYS.USER_DATA) || {}).msisdn || '';
     this.setData({ status: 'loading' });
     try {
-      const o = await coffeeAPI.getOrder(msisdn, this._id);
-      this.setData({
-        status: 'ready',
-        order: {
-          id: o.id,
-          statusText: STATUS_LABELS[o.status] || o.status,
-          dateText: formatLongDate(o.paidAt) + ' à ' + formatTime(o.paidAt),
-          totalText: formatXOF(o.total),
-          transactionId: o.transactionId,
-          items: o.items.map((i) => ({
-            productId: i.productId,
-            name: i.name,
-            imageUrl: i.imageUrl,
-            quantity: i.quantity,
-            unitPriceText: formatXOF(i.unitPrice),
-            lineTotalText: formatXOF(i.lineTotal),
-          })),
-        },
-      });
+      this.setData({ status: 'ready', order: await ordersAPI.get(this._id) });
     } catch (err) {
       log.warn('order failed', this._id, err.status);
       this.setData({

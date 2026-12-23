@@ -7,3 +7,4 @@ Fixtures mirror the API's response shape, not the app's model, so the mapper run
 | File | Resource |
 |------|----------|
 | `items.js` | `ITEMS_FIXTURE` for the example `itemsAPI` |
+| `coffees.js` | `CATEGORIES_FIXTURE`, `COFFEES_FIXTURE` (one out of stock), `ORDERS_FIXTURE` for the coffee shop |

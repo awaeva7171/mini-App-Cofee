@@ -1,12 +1,11 @@
 // ============================================================================
 // CONFIRMATION — shown once the coffee API has created the order.
 // Reached with navigateTo('/pages/confirmation/index?id=<order id>').
-// The order is reloaded from the API: what the backend recorded is what we show.
+// The order is reloaded from the API: what the backend recorded is shown.
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { formatXOF } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { ordersAPI } from '../../utils/apis/orders';
 
 const log = createLogger('confirmation');
 const app = getApp();
@@ -37,15 +36,10 @@ Page({
   },
 
   async load() {
-    const msisdn = (app.globalData.eventBus.getState(STATE_KEYS.USER_DATA) || {}).msisdn || '';
     this.setData({ status: 'loading' });
     try {
-      const order = await coffeeAPI.getOrder(msisdn, this.data.orderId);
-      this.setData({
-        status: 'ready',
-        totalText: formatXOF(order.total),
-        itemsCount: order.items.reduce((n, i) => n + i.quantity, 0),
-      });
+      const order = await ordersAPI.get(this.data.orderId);
+      this.setData({ status: 'ready', totalText: order.totalText, itemsCount: order.itemsCount });
     } catch (err) {
       log.warn('order reload failed', err.status);
       this.setData({ status: 'error', errorMessage: err.message });

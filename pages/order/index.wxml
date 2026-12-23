@@ -19,7 +19,7 @@
         <view class="haut">
           <text class="statut">{{ order.statusText }}</text>
         </view>
-        <text class="info">Payée le {{ order.dateText }}</text>
+        <text class="info">Payée le {{ order.paidText }}</text>
         <text class="info petit-texte">Transaction : {{ order.transactionId }}</text>
       </view>
 

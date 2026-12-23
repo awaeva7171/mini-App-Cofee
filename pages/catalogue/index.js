@@ -4,8 +4,8 @@
 // ============================================================================
 
 import { createLogger } from '../../utils/logger';
-import { formatXOF } from '../../utils/formatters/index';
-import { coffeeAPI } from '../../utils/apis/coffee';
+import { categoriesAPI } from '../../utils/apis/categories';
+import { productsAPI } from '../../utils/apis/products';
 import { cart } from '../../utils/services/cart';
 import { favorites } from '../../utils/services/favorites';
 
@@ -18,7 +18,7 @@ const PAGE_SIZE = 12;
 /** Wait until the customer stops typing before searching (debounce). */
 const SEARCH_DELAY_MS = 400;
 
-const decorate = (c) => ({ ...c, priceText: formatXOF(c.price), liked: favorites.has(c.id) });
+const withLike = (c) => ({ ...c, liked: favorites.has(c.id) });
 
 Page({
   data: {
@@ -52,7 +52,7 @@ Page({
     if (tabBar) tabBar.setData({ selected: TAB_INDEX });
     // A coffee may have been liked elsewhere: refresh the hearts, no API call.
     if (this.data.coffees.length) {
-      this.setData({ coffees: this.data.coffees.map((c) => ({ ...c, liked: favorites.has(c.id) })) });
+      this.setData({ coffees: this.data.coffees.map(withLike) });
     }
   },
 
@@ -63,7 +63,7 @@ Page({
 
   async loadCategories() {
     try {
-      this.setData({ categories: await coffeeAPI.listCategories() });
+      this.setData({ categories: await categoriesAPI.list() });
     } catch (err) {
       log.warn('categories failed', err.status); // not blocking: no filters shown
     }
@@ -81,7 +81,7 @@ Page({
     this.setData(reset ? { status: 'loading', coffees: [] } : { loadingMore: true });
 
     try {
-      const result = await coffeeAPI.listProducts({
+      const result = await productsAPI.list({
         page,
         limit: PAGE_SIZE,
         category: this.data.activeCategory,
@@ -89,7 +89,7 @@ Page({
       });
       if (myNo !== this._requestNo) return;
 
-      const fresh = result.items.map(decorate);
+      const fresh = result.items.map(withLike);
       const coffees = reset ? fresh : this.data.coffees.concat(fresh);
       this.setData({
         coffees,

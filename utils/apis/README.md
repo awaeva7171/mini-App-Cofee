@@ -6,30 +6,25 @@ HTTP communication, authentication, the host boundary, and the shape of a backen
 
 | File | Export | Purpose |
 |------|--------|---------|
-| `http.js` | `httpClient`, `HttpClient`, `messageOf` | HTTP client: awaits `auth()`, unified response, attribution headers (`options.organisationId` per call), problem-details messages, one replay on a 401, `getMsisdn()` |
-| `auth.js` | `auth()`, `invalidateToken(refused)`, `resetAuth()` | The session token: opened by `openSession()` (the SDK runs the broker handshake — no client secret, no broker request here), cached, single-flight, renewed before expiry, dropped when the gateway refuses it |
-| `native.js` | `nativeService` (`configureHost`, `getUserInfos`, `openSession`, `getContacts`, `scan`, `protectScreen`, `readDeeplink`, `pay`, `transfer`), `ERROR_CODES`, `isHostError`, `maskParams` | THE HOST BOUNDARY: the only file that calls the vendored SDK (`sdk/index.js`). Everything else imports from here |
+| `http.js` | `httpClient`, `HttpClient`, `messageOf` | HTTP client: awaits `auth()`, unified response, attribution headers, problem-details messages, one replay on a 401, `getMsisdn()` |
+| `auth.js` | `auth()`, `invalidateToken(refused)`, `resetAuth()` | The session token: opened by `openSession()` (the SDK runs the broker handshake), cached, single-flight, renewed before expiry, dropped when the gateway refuses it |
+| `native.js` | `nativeService` (`configureHost`, `getUserInfos`, `openSession`, `pay`, …), `ERROR_CODES`, `isHostError`, `maskParams` | THE HOST BOUNDARY: the only file that calls the vendored SDK (`sdk/index.js`) |
 | `fallback.js` | `withFixture(realFn, fixtureFn)` | Mocks, strictly opt-in (`config.USE_MOCKS`) |
-| `index.js` | `itemsAPI` | The EXAMPLE resource module: copy it per backend resource |
+| `index.js` | `itemsAPI` | The boilerplate EXAMPLE resource module |
+| `categories.js` | `categoriesAPI` (`list`) | Coffee shop: the coffee types |
+| `products.js` | `productsAPI` (`list`, `bestSellers`, `get`, `byIds`) | Coffee shop: the coffees (`byIds` reloads the cart and the favorites) |
+| `orders.js` | `ordersAPI` (`create`, `list`, `get`) | Coffee shop: the customer's orders, identified by the session token |
 
-## Quick Reference
+## Coffee shop (V2)
 
-```javascript
-import { itemsAPI } from '../../utils/apis/index';
-import { nativeService } from '../../utils/apis/native';
-
-// API call (auth handled by httpClient; fixtures only under USE_MOCKS)
-const { items, total } = await itemsAPI.list({ limit: 10 });
-
-// Host call: never throws; a miss resolves { msisdn: null, fullName: null, miss }
-const { msisdn, fullName } = await nativeService.getUserInfos();
-```
+- `config.APP_ID: 'coffee-shop-miniapp'`, `config.GATEWAY_URL: …/api/v2`: the coffee backend is the broker. The SDK opens the session (`POST /auth/code` → `POST /auth/session`); `httpClient` sends `Authorization: Bearer`, renews the token and replays once after a 401. No module writes auth code.
+- Every module: `withFixture` → `sculpt.data(…, utils/mappers/coffee.sculpt.js)` → the page. The wire shape never reaches a page.
 
 ## Rules
 
-- Never import `sdk/` outside `native.js` (`utils/sdk-boundary.test.js`). A plugin the SDK does not wrap is added in `native.js` through `miniSDK.raw.invoke`.
+- Never import `sdk/` outside `native.js` (`utils/sdk-boundary.test.js`).
 - Never edit `sdk/`: update it with `npx @sonatel-os/maxit-mini-sdk update`.
-- `auth()` takes no argument and is the same call in DevTools, on a test phone and in production; `config.DEV` and `config.SIMULATE` are handed to the SDK once, in `configureHost`.
+- `auth()` takes no argument and is the same call in DevTools, on a test phone and in production.
 
 ## See Also
 
